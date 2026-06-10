@@ -1,0 +1,304 @@
+{% style %}
+.video-showcase{
+  background: {{ section.settings.bg_color }};
+  padding-top: {{ section.settings.padding_top }}px;
+  padding-bottom: {{ section.settings.padding_bottom }}px;
+}
+
+.video-showcase .video-container{
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.video-showcase__heading{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.video-showcase__heading h2{
+  margin:0;
+  font-size:48px;
+  line-height:1.1;
+}
+
+.video-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+}
+
+.video-card{
+
+  border:1px solid #000000;
+}
+
+.video-thumb{
+  position:relative;
+  cursor:pointer;
+}
+
+.video-thumb img{
+  width:100%;
+  display:block;
+      height: auto;
+ 
+  object-fit:cover;
+}
+
+.play-btn{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:none;
+  background:#fff;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.play-btn svg{
+  width:17px;
+  height:17px;
+}
+
+.video-player{
+  display:none;
+}
+
+.video-player video{
+  width:100%;
+  display:block;
+  aspect-ratio:9/16;
+  object-fit:cover;
+}
+
+.video-caption{
+  padding:12px;
+  text-align:center;
+  font-size:15px;
+  color:#262626;
+  line-height:1.4;
+}
+
+@media(max-width:749px){
+
+  .video-showcase{
+    padding-top: {{ section.settings.mobile_padding_top }}px;
+    padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  }
+
+  .video-showcase__heading h2{
+    font-size:28px;
+  }
+
+  .video-grid{
+    display:flex;
+    overflow-x:auto;
+    gap:12px;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:10px;
+  }
+
+  .video-grid::-webkit-scrollbar{
+    display:none;
+  }
+
+  .video-card{
+    flex:0 0 78%;
+    scroll-snap-align:start;
+  }
+
+  .play-btn{
+    width:50px;
+    height:50px;
+  }
+}
+{% endstyle %}
+
+<section class="video-showcase">
+  <div class="video-container">
+
+    {% if section.settings.heading != blank %}
+      <div class="video-showcase__heading">
+        <h2>{{ section.settings.heading }}</h2>
+      </div>
+    {% endif %}
+
+    <div class="video-grid">
+
+      {% for block in section.blocks %}
+        <div class="video-card" {{ block.shopify_attributes }}>
+
+          <div class="video-thumb">
+
+            {% if block.settings.thumbnail %}
+              {{
+                block.settings.thumbnail
+                | image_url: width: 1000
+                | image_tag: loading: 'lazy'
+              }}
+            {% endif %}
+
+            <button class="play-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+
+          </div>
+
+          <div class="video-player">
+            {% if block.settings.video %}
+              {{
+                block.settings.video
+                | video_tag:
+                controls: true,
+                autoplay: false,
+                loop: false,
+                muted: false,
+                playsinline: true,
+                preload: 'metadata'
+              }}
+            {% endif %}
+          </div>
+
+          {% if block.settings.caption != blank %}
+            <div class="video-caption">
+              {{ block.settings.caption }}
+            </div>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+  document.querySelectorAll('.video-showcase .play-btn').forEach(function(btn){
+
+    btn.addEventListener('click', function(){
+
+      const card = this.closest('.video-card');
+      const thumb = card.querySelector('.video-thumb');
+      const player = card.querySelector('.video-player');
+      const video = player.querySelector('video');
+
+      document.querySelectorAll('.video-showcase video').forEach(function(v){
+        if(v !== video){
+          v.pause();
+        }
+      });
+
+      thumb.style.display = 'none';
+      player.style.display = 'block';
+
+      if(video){
+        video.play();
+      }
+
+    });
+
+  });
+
+});
+</script>
+
+{% schema %}
+{
+  "name": "Video Showcase",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The maze, in the wild."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#efefef"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Desktop Top Padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Desktop Bottom Padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile Top Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile Bottom Padding",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video Item",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "image_picker",
+          "id": "thumbnail",
+          "label": "Thumbnail Image"
+        },
+        {
+          "type": "textarea",
+          "id": "caption",
+          "label": "Caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video Showcase"
+    }
+  ]
+}
+{% endschema %}

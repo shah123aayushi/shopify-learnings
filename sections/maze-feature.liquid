@@ -1,0 +1,422 @@
+{% comment %}
+  Section: Maze Features
+  - Desktop (>=768px): 2-column layout (text left, image right) - ALWAYS side by side
+  - Mobile (<768px): stacked layout (text top, image bottom)
+  - All text, icons, and padding editable from Shopify editor
+{% endcomment %}
+ 
+<section
+  class="maze-features"
+  style="
+    --pt-desktop: {{ section.settings.padding_top_desktop }}px;
+    --pb-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --pt-mobile: {{ section.settings.padding_top_mobile }}px;
+    --pb-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    --bg-color: {{ section.settings.bg_color }};
+  "
+>
+  <div class="maze-features__inner">
+ 
+    <!-- LEFT: Text Content -->
+    <div class="maze-features__content">
+      {% if section.settings.heading != blank %}
+        <h2 class="maze-features__heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+ 
+      <ul class="maze-features__list">
+        {% for block in section.blocks %}
+          {% if block.type == 'feature' %}
+            <li class="maze-features__item" {{ block.shopify_attributes }}>
+              <div class="maze-features__icon-wrap">
+                {% if block.settings.icon != blank %}
+                  {{ block.settings.icon | image_url: width: 44 | image_tag: class: 'maze-features__icon', alt: block.settings.title, loading: 'lazy' }}
+                {% else %}
+                  <svg class="maze-features__icon maze-features__icon--default" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M14 22h16M22 14v16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                {% endif %}
+              </div>
+              <div class="maze-features__text">
+                {% if block.settings.title != blank %}
+                  <p class="maze-features__feature-title">{{ block.settings.title }}</p>
+                {% endif %}
+                {% if block.settings.description != blank %}
+                  <p class="maze-features__feature-desc">{{ block.settings.description }}</p>
+                {% endif %}
+              </div>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+ 
+    <!-- RIGHT: Image -->
+    <div class="maze-features__image-wrap">
+      {% if section.settings.image != blank %}
+        {{ section.settings.image | image_url: width: 800 | image_tag:
+          class: 'maze-features__image',
+          alt: section.settings.image.alt | default: section.settings.heading,
+          loading: 'lazy',
+          widths: '400, 600, 800'
+        }}
+      {% else %}
+        <div class="maze-features__image-placeholder">
+          {{ 'image' | placeholder_svg_tag: 'maze-features__placeholder-svg' }}
+        </div>
+      {% endif %}
+    </div>
+ 
+  </div>
+</section>
+ 
+<style>
+  /* ── SECTION WRAPPER ── */
+  .maze-features {
+    background-color: var(--bg-color, #585b6c);
+    padding-top: var(--pt-desktop, 0px);
+    padding-bottom: var(--pb-desktop, 0px);
+    overflow: hidden;
+    width: 100%;
+  }
+ 
+  /* ── ROW: always flex side-by-side on >=768px ── */
+  .maze-features__inner {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-height: 480px;
+  }
+ 
+  /* ── LEFT PANEL ── */
+  .maze-features__content {
+    flex: 0 0 50%;
+    width: 50%;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    box-sizing: border-box;
+  }
+ 
+  .maze-features__heading {
+font-family: Inter;
+font-weight: 600;
+font-size: 40px;
+line-height: 48px;
+letter-spacing: -2%;
+    color: #ffffff;
+    margin: 0 0 8px;
+  }
+ 
+  /* ── FEATURE LIST ── */
+  .maze-features__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+ 
+  .maze-features__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+ 
+  .maze-features__icon-wrap {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+  .maze-features__icon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    color: #ffffff;
+    opacity: 0.85;
+  }
+ 
+  .maze-features__icon--default {
+    width: 44px;
+    height: 44px;
+  }
+ 
+  .maze-features__text {
+    flex: 1;
+    padding-top: 2px;
+  }
+ 
+  .maze-features__feature-title {
+font-family: Inter;
+font-weight: 500;
+font-size: 18px;
+line-height: 24px;
+letter-spacing: 0%;
+    color: #ffffff;
+    margin: 0 0 3px;
+    text-transform: uppercase;
+  }
+ 
+  .maze-features__feature-desc {
+font-family: Inter;
+font-weight: 400;
+font-size: 15px;
+line-height: 21px;
+letter-spacing: 0%;
+color: #FFFFFFB2;
+    margin: 0;
+  }
+ 
+  /* ── RIGHT PANEL (IMAGE) — DESKTOP ── */
+  .maze-features__image-wrap {
+    flex: 0 0 50%;
+    max-width: 640px;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .maze-features__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+ 
+  .maze-features__image-placeholder {
+    position: absolute;
+    inset: 0;
+    background: #585b6c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+  .maze-features__placeholder-svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.35;
+  }
+ 
+  /* ── MOBILE ONLY: below 768px ── */
+  @media screen and (max-width: 767px) {
+    .maze-features {
+      padding-top: var(--pt-mobile, 0px);
+      padding-bottom: var(--pb-mobile, 0px);
+    }
+ 
+    .maze-features__inner {
+      flex-direction: column;
+      min-height: auto;
+    }
+ 
+    .maze-features__content {
+      flex: none;
+      width: 100%;
+      padding: 32px 20px 28px;
+      gap: 16px;
+      order: 1;
+    }
+ 
+    .maze-features__heading {
+font-family: Inter;
+font-weight: 600;
+font-size: 30px;
+line-height: 36px;
+letter-spacing: -1%;
+      margin: 0 0 4px;
+    }
+ 
+    .maze-features__list {
+      gap: 24px;
+    }
+ 
+    .maze-features__icon-wrap {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+    }
+ 
+    .maze-features__icon {
+      width: 36px;
+      height: 36px;
+    }
+ 
+    .maze-features__feature-title {
+font-family: Inter;
+font-weight: 500;
+font-size: 16px;
+line-height: 22px;
+letter-spacing: 0%;
+text-transform: uppercase;
+    }
+ 
+    .maze-features__feature-desc {
+font-family: Inter;
+font-weight: 400;
+font-size: 14px;
+line-height: 20px;
+letter-spacing: 0%;
+    }
+ 
+    /* Mobile image — height fixed, max-width full, height:565px override */
+    .maze-features__image-wrap {
+      flex: none;
+      width: 100%;
+      max-width: 100%;
+      height: 300px;
+      position: relative;
+      order: 2;
+    }
+  }
+</style>
+ 
+{% schema %}
+{
+  "name": "Maze Features",
+  "tag": "section",
+  "class": "maze-features-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What that maze means in the moments that matter."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Right Side Image"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#585b6c"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading Font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Top (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Mobile Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Top (Mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom (Mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon Image (44x44 recommended)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Feature Title",
+          "default": "SWEAT-HIDING"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Feature Description",
+          "default": "The maze disperses moisture before it shows."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Maze Features",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "SWEAT-HIDING",
+            "description": "The maze disperses moisture before it shows."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "ODOR-RESISTANT",
+            "description": "Treated for freshness, even when the day runs long."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "ALL-DAY COMFORT",
+            "description": "Cotton-soft inside, no synthetic itch."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "BUILT TO LAST",
+            "description": "The maze and treatment are designed to hold up wash after wash with proper care."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
